@@ -15,7 +15,9 @@
   html, body { margin: 0; height: 100%; background: #21263a; overflow: hidden; }
   /* полный экран: сверху — кнопки Telegram и вырез камеры; отступы Telegram отдаёт CSS-переменными (Bot API 8.0) */
   /* у рамки (iframe) свой размер 300×150: left/right/bottom её не растягивают — ширина и высота заданы явно (14.12, скрин Левона 15:40) */
-  :root { --t: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  /* сверху — только строка состояния: полосу кнопок Telegram («Close», «⌄ ⋮») панель занимает сама, своя верхняя строка
+     с отступами слева и справа (Admin.html, body.tgfs; 14.12, Левон: «сколько серого пространства сверху и по бокам») */
+  :root { --t: var(--tg-safe-area-inset-top, 0px);
     --l: calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px));
     --r: calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px));
     --b: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)); }
