@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Обёртка «Панели» для полного экрана в Telegram (14.12, Левон: «Делай полный экран: обёртку на тестовом адресе… Проверь на ней вход
+     через Telegram. Кнопку «Панель» в боте не переключать до «ок» Левона»). Почему обёртка: «Панель» живёт внутри рамки Google
+     (script.googleusercontent.com), команда Telegram «во весь экран» оттуда не доходит. Обёртка открывается Telegram'ом сама,
+     просит полный экран и показывает внутри ту же «Панель» по адресу веб-приложения (?a=ключ из адреса обёртки + подпись Telegram).
+     Своих данных у обёртки нет. Нужна правка doGet: w=1 → XFrameOptionsMode.ALLOWALL (иначе Google не даёт вставить страницу). -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Murakami — панель</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; background: #21263a; overflow: hidden; }
+  /* полный экран: сверху — кнопки Telegram и вырез камеры; отступы Telegram отдаёт CSS-переменными (Bot API 8.0) */
+  #f { position: fixed; border: 0; background: #f2f3f7;
+    top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+    left: calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px));
+    right: calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px));
+    bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px));
+    width: auto; height: auto; }
+  #msg { color: #fff; font: 15px/1.4 -apple-system, Roboto, Arial, sans-serif; padding: 24px; }
+</style>
+</head>
+<body>
+<div id="msg">Открываю панель…</div>
+<script>
+var EXEC = 'https://script.google.com/macros/s/AKfycbyhROunB1pgvOz6IFUu8nPbmVpDU2YzT2iUw15CSO-cwoCpdyLFTm8kFvfPohSiy4G4/exec';
+(function () {
+  var tg = window.Telegram && Telegram.WebApp, a = new URLSearchParams(location.search).get('a') || '';
+  if (!tg || !tg.initData) { document.getElementById('msg').textContent = 'Откройте панель кнопкой «Панель» в чате с ботом.'; return; }
+  tg.ready(); tg.expand();
+  try { if (tg.isVersionAtLeast('8.0')) tg.requestFullscreen(); } catch (e) {} // старые версии Telegram — просто во всю высоту (expand)
+  try { if (tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes(); } catch (e) {} // свайп вниз по сетке не закрывает панель
+  if (!/^[0-9a-f]{20,64}$/.test(a)) { document.getElementById('msg').textContent = 'Нет ключа панели в адресе.'; return; }
+  var f = document.createElement('iframe');
+  f.id = 'f'; f.allow = 'clipboard-write';
+  f.src = EXEC + '?a=' + encodeURIComponent(a) + '&w=1#tgWebAppData=' + encodeURIComponent(tg.initData);
+  f.onload = function () { var m = document.getElementById('msg'); if (m) m.remove(); };
+  document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
