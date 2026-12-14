@@ -37,7 +37,9 @@ var EXEC = 'https://script.google.com/macros/s/AKfycbyhROunB1pgvOz6IFUu8nPbmVpDU
   if (!/^[0-9a-f]{20,64}$/.test(a)) { document.getElementById('msg').textContent = 'Нет ключа панели в адресе.'; return; }
   var f = document.createElement('iframe');
   f.id = 'f'; f.allow = 'clipboard-write';
-  f.src = EXEC + '?a=' + encodeURIComponent(a) + '&w=1#tgWebAppData=' + encodeURIComponent(tg.initData);
+  // Дважды: Google отдаёт странице (getLocation) хвост адреса уже раскодированным — при одном кодировании подпись (hash)
+  // отрезается по «&» («подпись НЕ прошла — нет подписи» у всех админов с 05.12; 14.12 то же через обёртку, 15:40).
+  f.src = EXEC + '?a=' + encodeURIComponent(a) + '&w=1#tgWebAppData=' + encodeURIComponent(encodeURIComponent(tg.initData));
   f.onload = function () { var m = document.getElementById('msg'); if (m) m.remove(); };
   document.body.appendChild(f);
 })();
